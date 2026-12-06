@@ -1,12 +1,16 @@
 {
   "site_name": "SmartPick Gadgets",
-  "tagline": "Honest Reviews & Practical Tech Under $50",
-  "description": "Tested buying guides, comparisons, and budget tech picks for everyday life in the US & UK.",
+  "tagline": "Honest Gear Reviews & Everyday Tech Under $50",
+  "description": "Straightforward buying guides, real-world comparisons, and practical budget tech that actually holds up.",
+  "hero_badge": "Budget Tech & Gear",
+  "trust_items": ["Practical Picks", "No Sponsored Rankings", "Clear Comparisons"],
+  "footer_note": "Honest gear notes for everyday setups.",
   "base_url": "https://thedesistupid-oss.github.io/smartpick-gadgets",
   "language": "en",
-  "author": "Editorial Team",
+  "author": "SmartPick Desk",
+  "author_bio": "We compare specs, durability, and real buyer feedback on affordable everyday gear—so you do not waste money on overhyped junk.",
   "contact_email": "thedesistupid+gadgets@gmail.com",
   "accent_color": "#2563eb",
   "posts_per_page": 12,
-  "affiliate_notice": "Disclosure: As an Amazon Associate, we earn from qualifying purchases at no extra cost to you."
+  "affiliate_notice": "Note: Some links below are affiliate links. If you buy through them, we may earn a small commission at no extra cost to you."
 }

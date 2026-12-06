@@ -600,7 +600,7 @@ def render_layout(
       </div>
       <div class="footer-bottom">
         <span>&copy; {year} {site_name}. All rights reserved.</span>
-        <span>Independent US &amp; UK Buying Guides</span>
+        <span>{html.escape(cfg.get('footer_note', 'Independent notes & practical guides.'))}</span>
       </div>
     </div>
   </footer>
@@ -673,21 +673,29 @@ def main() -> None:
         more_html = ""
         if related_cards:
             more_html = f"""<section class="more-guides article-wrap">
-  <h2>More Helpful Guides</h2>
+  <h2>Keep Reading</h2>
   <div class="grid">{''.join(related_cards)}</div>
 </section>"""
+
+        author_name = html.escape(cfg.get("author", cfg["site_name"]))
+        author_bio = html.escape(
+            cfg.get(
+                "author_bio",
+                "Practical comparisons, real-world pricing checks, and straight-to-the-point takeaways—without the usual fluff.",
+            )
+        )
 
         article_html = f"""<div class="article-wrap">
   <article class="article-card">
     <div class="breadcrumb"><a href="{home_href}">Home</a> &rsaquo; {html.escape(p['category'])}</div>
     <span class="badge">{html.escape(p['category'])}</span>
     <h1>{html.escape(p['title'])}</h1>
-    <div class="meta">Updated {html.escape(p['date'])} &bull; {p['read_mins']} min read &bull; By {html.escape(cfg.get('author', 'Editorial Team'))}</div>
+    <div class="meta">Updated {html.escape(p['date'])} &bull; {p['read_mins']} min read &bull; {author_name}</div>
     <div class="disclosure">{html.escape(cfg.get('affiliate_notice', ''))}</div>
     {content_html}
     <div class="author-box">
-      <strong>About {html.escape(cfg['site_name'])} Editorial Team</strong>
-      <p>We research specs, real-world pricing, and verified user feedback across the US &amp; UK to help you make smarter buying decisions.</p>
+      <strong>{author_name}</strong>
+      <p>{author_bio}</p>
     </div>
   </article>
 </div>
@@ -721,19 +729,21 @@ def main() -> None:
 </article>"""
         )
 
+    hero_pill = html.escape(cfg.get("hero_badge", "Independent Reviews & Notes"))
+    trust_items = cfg.get("trust_items", ["Hands-On Research", "No Sponsored Rankings", "Updated Weekly"])
+    trust_html = "".join(f"<span>{html.escape(t)}</span>" for t in trust_items)
+
     index_body = f"""<section class="hero">
-  <span class="hero-pill">US &amp; UK Buying Guides</span>
+  <span class="hero-pill">{hero_pill}</span>
   <h1>{html.escape(cfg['tagline'])}</h1>
   <p>{html.escape(cfg['description'])}</p>
   <div class="trust-strip">
-    <span>Independent Research</span>
-    <span>No Paid Placements</span>
-    <span>Updated Regularly</span>
+    {trust_html}
   </div>
 </section>
 <div class="section-head">
-  <h2>Latest Guides</h2>
-  <span>{len(posts)} Published</span>
+  <h2>Latest Stories</h2>
+  <span>{len(posts)} Articles</span>
 </div>
 <section class="grid">
   {''.join(cards) if cards else '<p>No posts published yet.</p>'}
