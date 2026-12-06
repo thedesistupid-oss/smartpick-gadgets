@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>SmartPick Gadgets</title>
+  <link>https://thedesistupid-oss.github.io/smartpick-gadgets/</link>
+  <description>Tested buying guides, comparisons, and budget tech picks for everyday life in the US &amp; UK.</description>
+  <item>
+    <title>5 Best Desk Gadgets Under $25 That Actually Improve Productivity</title>
+    <link>https://thedesistupid-oss.github.io/smartpick-gadgets/posts/best-desk-gadgets-under-25.html</link>
+    <description>Upgrade your home office or study desk without breaking the bank. Five practical gadgets under $25 available in the US and UK.</description>
+    <pubDate>2026-12-06</pubDate>
+  </item>
+  <item>
+    <title>How to Choose Budget Wireless Earbuds Under $50 (2026 Buyer Guide)</title>
+    <link>https://thedesistupid-oss.github.io/smartpick-gadgets/posts/best-wireless-earbuds-under-50.html</link>
+    <description>What actually matters when buying wireless earbuds under $50 in the US and UK—battery life, ANC, mic clarity, and red flags to avoid.</description>
+    <pubDate>2026-12-05</pubDate>
+  </item>
+</channel>
+</rss>

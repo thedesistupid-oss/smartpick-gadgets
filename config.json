@@ -1,0 +1,12 @@
+{
+  "site_name": "SmartPick Gadgets",
+  "tagline": "Honest Reviews & Practical Tech Under $50",
+  "description": "Tested buying guides, comparisons, and budget tech picks for everyday life in the US & UK.",
+  "base_url": "https://thedesistupid-oss.github.io/smartpick-gadgets",
+  "language": "en",
+  "author": "Editorial Team",
+  "contact_email": "thedesistupid+gadgets@gmail.com",
+  "accent_color": "#2563eb",
+  "posts_per_page": 12,
+  "affiliate_notice": "Disclosure: As an Amazon Associate, we earn from qualifying purchases at no extra cost to you."
+}
