@@ -1,4 +1,4 @@
-"""Zero-dependency static site generator for SEO-ready blogs.
+"""Zero-dependency static site generator for modern SEO-ready blogs.
 
 Reads Markdown files from `posts/` and `pages/`, applies `config.json`,
 and outputs complete static HTML, CSS, `sitemap.xml`, `robots.txt`, and `rss.xml`
@@ -52,15 +52,13 @@ def parse_frontmatter(raw: str) -> tuple[dict, str]:
 def inline_md(text: str, base_path: str = "") -> str:
     """Convert inline Markdown (links, bold, italic, code) to HTML."""
     escaped = html.escape(text, quote=False)
-    # Inline code
     escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
-    # Images ![alt](url)
     escaped = re.sub(
         r"!\[([^\]]*)\]\(([^)]+)\)",
         r'<img src="\2" alt="\1" loading="lazy" />',
         escaped,
     )
-    # Links [text](url)
+
     def _link_repl(match: re.Match) -> str:
         label, url = match.group(1), match.group(2)
         if url.startswith("http://") or url.startswith("https://"):
@@ -70,9 +68,7 @@ def inline_md(text: str, base_path: str = "") -> str:
         return f'<a href="{url}">{label}</a>'
 
     escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _link_repl, escaped)
-    # Bold **text**
     escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
-    # Italic *text*
     escaped = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", escaped)
     return escaped
 
@@ -100,7 +96,6 @@ def md_to_html(md: str, base_path: str = "") -> str:
         line = lines[i]
         stripped = line.strip()
 
-        # Code block
         if stripped.startswith("```"):
             close_lists()
             if not in_code:
@@ -117,20 +112,17 @@ def md_to_html(md: str, base_path: str = "") -> str:
             i += 1
             continue
 
-        # Blank line
         if not stripped:
             close_lists()
             i += 1
             continue
 
-        # Horizontal rule
         if stripped in ("---", "***", "___"):
             close_lists()
             out.append("<hr />")
             i += 1
             continue
 
-        # Markdown Table
         if "|" in stripped and i + 1 < len(lines) and re.match(r"^\|?[\s:-]+\|", lines[i + 1].strip()):
             close_lists()
             headers = [c.strip() for c in stripped.strip("|").split("|")]
@@ -149,7 +141,6 @@ def md_to_html(md: str, base_path: str = "") -> str:
             out.append("</tbody></table></div>")
             continue
 
-        # Headings
         h_match = re.match(r"^(#{1,4})\s+(.+)$", stripped)
         if h_match:
             close_lists()
@@ -160,7 +151,6 @@ def md_to_html(md: str, base_path: str = "") -> str:
             i += 1
             continue
 
-        # Blockquote
         if stripped.startswith(">"):
             close_lists()
             quote_text = stripped.lstrip(">").strip()
@@ -168,7 +158,6 @@ def md_to_html(md: str, base_path: str = "") -> str:
             i += 1
             continue
 
-        # Unordered list
         ul_match = re.match(r"^[-*+]\s+(.+)$", stripped)
         if ul_match:
             if in_ol:
@@ -181,7 +170,6 @@ def md_to_html(md: str, base_path: str = "") -> str:
             i += 1
             continue
 
-        # Ordered list
         ol_match = re.match(r"^\d+\.\s+(.+)$", stripped)
         if ol_match:
             if in_ul:
@@ -194,7 +182,6 @@ def md_to_html(md: str, base_path: str = "") -> str:
             i += 1
             continue
 
-        # Paragraph
         close_lists()
         para_lines = [stripped]
         while i + 1 < len(lines):
@@ -226,29 +213,40 @@ def estimate_reading_time(text: str) -> int:
 def build_css(accent: str) -> str:
     return f""":root {{
   --accent: {accent};
-  --bg: #ffffff;
-  --surface: #f8fafc;
+  --accent-soft: color-mix(in srgb, {accent} 10%, transparent);
+  --accent-border: color-mix(in srgb, {accent} 26%, transparent);
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
   --text: #0f172a;
   --muted: #475569;
   --border: #e2e8f0;
+  --radius: 16px;
 }}
 * {{ box-sizing: border-box; }}
+html {{ scroll-behavior: smooth; }}
 body {{
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
-  line-height: 1.7;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
 }}
 a {{ color: var(--accent); text-decoration: none; }}
 a:hover {{ text-decoration: underline; }}
-.container {{ max-width: 860px; margin: 0 auto; padding: 0 20px; }}
+.container {{ max-width: 1080px; margin: 0 auto; padding: 0 22px; }}
+.article-wrap {{ max-width: 780px; margin: 0 auto; }}
+
+/* Header */
 header {{
   border-bottom: 1px solid var(--border);
-  background: #fff;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 50;
 }}
 .nav-inner {{
   display: flex;
@@ -258,89 +256,272 @@ header {{
   gap: 16px;
   flex-wrap: wrap;
 }}
-.brand {{ font-weight: 800; font-size: 1.2rem; color: var(--text); }}
-.nav-links {{ display: flex; gap: 18px; font-size: 0.95rem; }}
-.nav-links a {{ color: var(--muted); font-weight: 500; }}
-.nav-links a:hover {{ color: var(--accent); text-decoration: none; }}
-.hero {{
-  padding: 40px 0 28px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 28px;
+.brand {{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.18rem;
+  letter-spacing: -0.02em;
+  color: var(--text);
 }}
-.hero h1 {{ margin: 0 0 8px; font-size: 2rem; line-height: 1.2; }}
-.hero p {{ margin: 0; color: var(--muted); font-size: 1.05rem; }}
+.brand:hover {{ text-decoration: none; }}
+.brand-dot {{
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 12px var(--accent-border);
+}}
+.nav-links {{ display: flex; gap: 22px; font-size: 0.94rem; align-items: center; }}
+.nav-links a {{ color: var(--muted); font-weight: 600; transition: color 0.15s ease; }}
+.nav-links a:hover {{ color: var(--accent); text-decoration: none; }}
+
+/* Hero */
+.hero {{
+  margin: 28px 0 36px;
+  padding: 44px 36px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--accent-soft) 100%);
+  border: 1px solid var(--accent-border);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+}}
+.hero-pill {{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}}
+.hero h1 {{
+  margin: 0 0 12px;
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}}
+.hero p {{
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 1.06rem;
+  max-width: 660px;
+}}
+.trust-strip {{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}}
+.trust-strip span {{ display: inline-flex; align-items: center; gap: 6px; }}
+.trust-strip span::before {{
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}}
+
+/* Section heading */
+.section-head {{
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 18px;
+}}
+.section-head h2 {{
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}}
+.section-head span {{ font-size: 0.88rem; color: var(--muted); font-weight: 600; }}
+
+/* Post Grid */
 .grid {{
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
-  margin-bottom: 48px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 22px;
+  margin-bottom: 64px;
 }}
 .card {{
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 24px;
   background: var(--surface);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }}
-.card:hover {{ transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06); }}
+.card:hover {{
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+}}
 .badge {{
   display: inline-block;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   color: var(--accent);
-  margin-bottom: 8px;
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
 }}
-.card h2 {{ margin: 0 0 8px; font-size: 1.15rem; line-height: 1.35; }}
-.card h2 a {{ color: var(--text); }}
-.card p {{ margin: 0 0 12px; color: var(--muted); font-size: 0.93rem; }}
-.meta {{ font-size: 0.85rem; color: var(--muted); }}
-article {{ padding: 32px 0 48px; }}
-article h1 {{ font-size: 2.1rem; line-height: 1.25; margin: 8px 0 12px; }}
-article h2 {{ margin-top: 32px; font-size: 1.45rem; }}
-article h3 {{ margin-top: 24px; font-size: 1.18rem; }}
-article img {{ max-width: 100%; border-radius: 10px; margin: 16px 0; }}
-.disclosure {{
-  background: var(--surface);
-  border-left: 4px solid var(--accent);
-  padding: 12px 16px;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  color: var(--muted);
-  margin: 20px 0 28px;
-}}
-blockquote {{
-  margin: 20px 0;
-  padding: 12px 18px;
-  border-left: 4px solid var(--accent);
-  background: var(--surface);
-  color: var(--muted);
-}}
-.table-wrap {{ overflow-x: auto; margin: 20px 0; }}
-table {{ width: 100%; border-collapse: collapse; font-size: 0.95rem; }}
-th, td {{ border: 1px solid var(--border); padding: 10px 12px; text-align: left; }}
-th {{ background: var(--surface); font-weight: 700; }}
-code {{ background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }}
-pre {{ background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px; overflow-x: auto; }}
-pre code {{ background: transparent; padding: 0; color: inherit; }}
-footer {{
+.card h3 {{ margin: 0 0 10px; font-size: 1.2rem; line-height: 1.35; letter-spacing: -0.01em; }}
+.card h3 a {{ color: var(--text); }}
+.card h3 a:hover {{ color: var(--accent); text-decoration: none; }}
+.card p {{ margin: 0 0 18px; color: var(--muted); font-size: 0.94rem; }}
+.card-foot {{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
-  padding: 28px 0 40px;
+  font-size: 0.84rem;
   color: var(--muted);
+}}
+.read-more {{ font-weight: 700; color: var(--accent); }}
+
+/* Article Page */
+.article-card {{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 38px 40px;
+  margin: 32px 0 40px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}}
+.breadcrumb {{
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+}}
+.breadcrumb a {{ color: var(--muted); font-weight: 600; }}
+.article-card h1 {{
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  margin: 8px 0 14px;
+}}
+.meta {{ font-size: 0.88rem; color: var(--muted); font-weight: 500; }}
+.disclosure {{
+  background: var(--surface-alt);
+  border-left: 4px solid var(--accent);
+  padding: 13px 16px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 22px 0 28px;
+}}
+.article-card h2 {{
+  margin-top: 34px;
+  margin-bottom: 12px;
+  font-size: 1.42rem;
+  letter-spacing: -0.02em;
+}}
+.article-card h3 {{ margin-top: 24px; margin-bottom: 8px; font-size: 1.15rem; }}
+.article-card ul, .article-card ol {{ padding-left: 22px; }}
+.article-card li {{ margin-bottom: 8px; }}
+.article-card img {{ max-width: 100%; border-radius: 12px; margin: 18px 0; }}
+.article-card hr {{ border: 0; border-top: 1px solid var(--border); margin: 28px 0; }}
+blockquote {{
+  margin: 22px 0;
+  padding: 14px 20px;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 10px 10px 0;
+  color: var(--text);
+  font-weight: 500;
+}}
+blockquote p {{ margin: 0; }}
+.table-wrap {{
+  overflow-x: auto;
+  margin: 22px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}}
+table {{ width: 100%; border-collapse: collapse; font-size: 0.94rem; }}
+th, td {{ border-bottom: 1px solid var(--border); padding: 12px 14px; text-align: left; }}
+th {{ background: var(--surface-alt); font-weight: 700; color: var(--text); }}
+tr:last-child td {{ border-bottom: 0; }}
+tr:hover td {{ background: #f8fafc; }}
+code {{ background: var(--surface-alt); padding: 2px 6px; border-radius: 5px; font-size: 0.88em; }}
+pre {{
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 18px;
+  border-radius: 12px;
+  overflow-x: auto;
   font-size: 0.9rem;
 }}
-.footer-inner {{
+pre code {{ background: transparent; padding: 0; color: inherit; }}
+
+.author-box {{
+  margin-top: 36px;
+  padding: 20px 22px;
+  background: var(--surface-alt);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+}}
+.author-box strong {{ display: block; margin-bottom: 4px; color: var(--text); }}
+.author-box p {{ margin: 0; color: var(--muted); }}
+
+.more-guides {{ margin: 0 0 56px; }}
+.more-guides h2 {{ font-size: 1.25rem; margin-bottom: 16px; }}
+
+/* Footer */
+footer {{
+  background: #0f172a;
+  color: #cbd5e1;
+  padding: 44px 0 32px;
+  font-size: 0.9rem;
+}}
+.footer-grid {{
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 28px;
+  margin-bottom: 28px;
+}}
+.footer-brand {{ font-weight: 800; font-size: 1.1rem; color: #ffffff; margin-bottom: 8px; }}
+.footer-desc {{ color: #94a3b8; margin: 0; max-width: 340px; font-size: 0.88rem; }}
+.footer-col h4 {{ color: #ffffff; margin: 0 0 10px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; }}
+.footer-col a {{ display: block; color: #94a3b8; margin-bottom: 7px; font-size: 0.88rem; }}
+.footer-col a:hover {{ color: #ffffff; text-decoration: none; }}
+.footer-bottom {{
+  border-top: 1px solid #1e293b;
+  padding-top: 18px;
+  color: #64748b;
+  font-size: 0.84rem;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }}
-.footer-links {{ display: flex; gap: 16px; flex-wrap: wrap; }}
-.footer-links a {{ color: var(--muted); }}
+
+@media (max-width: 700px) {{
+  .hero {{ padding: 28px 22px; }}
+  .article-card {{ padding: 24px 20px; border-radius: 16px; }}
+  .footer-grid {{ grid-template-columns: 1fr; }}
+}}
 """
 
 
@@ -358,6 +539,7 @@ def render_layout(
     safe_desc = html.escape(description)
     year = dt.date.today().year
     home_href = f"{base_path}/" if base_path else "/"
+    initial = html.escape(cfg["site_name"][:1].upper())
     return f"""<!DOCTYPE html>
 <html lang="{html.escape(cfg.get('language', 'en'))}">
 <head>
@@ -372,13 +554,19 @@ def render_layout(
   <meta property="og:url" content="{html.escape(canonical)}" />
   <meta property="og:site_name" content="{site_name}" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="alternate" type="application/rss+xml" title="{site_name} RSS" href="{base_path}/rss.xml" />
   <link rel="stylesheet" href="{base_path}/style.css" />
 </head>
 <body>
   <header>
     <div class="container nav-inner">
-      <a class="brand" href="{home_href}">{site_name}</a>
+      <a class="brand" href="{home_href}">
+        <span class="brand-dot">{initial}</span>
+        <span>{site_name}</span>
+      </a>
       <nav class="nav-links">
         <a href="{home_href}">Home</a>
         <a href="{base_path}/about.html">About</a>
@@ -391,14 +579,28 @@ def render_layout(
     {body_html}
   </main>
   <footer>
-    <div class="container footer-inner">
-      <span>&copy; {year} {site_name}. All rights reserved.</span>
-      <div class="footer-links">
-        <a href="{base_path}/about.html">About</a>
-        <a href="{base_path}/contact.html">Contact</a>
-        <a href="{base_path}/privacy-policy.html">Privacy Policy</a>
-        <a href="{base_path}/affiliate-disclosure.html">Affiliate Disclosure</a>
-        <a href="{base_path}/sitemap.xml">Sitemap</a>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">{site_name}</div>
+          <p class="footer-desc">{html.escape(cfg['description'])}</p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <a href="{home_href}">All Guides</a>
+          <a href="{base_path}/about.html">About Us</a>
+          <a href="{base_path}/contact.html">Contact</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="{base_path}/privacy-policy.html">Privacy Policy</a>
+          <a href="{base_path}/affiliate-disclosure.html">Affiliate Disclosure</a>
+          <a href="{base_path}/sitemap.xml">Sitemap</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; {year} {site_name}. All rights reserved.</span>
+        <span>Independent US &amp; UK Buying Guides</span>
       </div>
     </div>
   </footer>
@@ -411,13 +613,13 @@ def main() -> None:
     cfg = load_config()
     base_url = cfg["base_url"].rstrip("/")
     base_path = urlparse(base_url).path.rstrip("/")
+    home_href = f"{base_path}/" if base_path else "/"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "posts").mkdir(parents=True, exist_ok=True)
 
-    # Write CSS
     (OUT_DIR / "style.css").write_text(build_css(cfg.get("accent_color", "#2563eb")), encoding="utf-8")
 
-    # Build posts
+    # First pass: collect post metadata
     posts: list[dict] = []
     if POSTS_DIR.exists():
         for md_file in sorted(POSTS_DIR.glob("*.md")):
@@ -429,39 +631,78 @@ def main() -> None:
             desc = meta.get("description") or cfg["description"]
             category = meta.get("category") or "Guides"
             read_mins = estimate_reading_time(body)
-            content_html = md_to_html(body, base_path)
             url_path = f"/posts/{slug}.html"
-
-            article_html = f"""<article>
-  <span class="badge">{html.escape(category)}</span>
-  <h1>{html.escape(title)}</h1>
-  <div class="meta">Published on {html.escape(date_str)} &bull; {read_mins} min read &bull; By {html.escape(cfg.get('author', 'Editorial Team'))}</div>
-  <div class="disclosure">{html.escape(cfg.get('affiliate_notice', ''))}</div>
-  {content_html}
-</article>"""
-
-            full_html = render_layout(
-                cfg,
-                title=f"{title} | {cfg['site_name']}",
-                description=desc,
-                canonical=f"{base_url}{url_path}",
-                body_html=article_html,
-                og_type="article",
-                base_path=base_path,
-            )
-            (OUT_DIR / "posts" / f"{slug}.html").write_text(full_html, encoding="utf-8")
             posts.append(
                 {
+                    "slug": slug,
                     "title": title,
                     "date": date_str,
                     "description": desc,
                     "category": category,
                     "read_mins": read_mins,
                     "url": url_path,
+                    "body": body,
                 }
             )
 
     posts.sort(key=lambda p: p["date"], reverse=True)
+
+    # Render each post with "More Guides" links
+    for p in posts:
+        content_html = md_to_html(p["body"], base_path)
+        related_cards = []
+        for other in posts:
+            if other["slug"] == p["slug"]:
+                continue
+            related_cards.append(
+                f"""<article class="card">
+  <div>
+    <span class="badge">{html.escape(other['category'])}</span>
+    <h3><a href="{base_path}{other['url']}">{html.escape(other['title'])}</a></h3>
+    <p>{html.escape(other['description'])}</p>
+  </div>
+  <div class="card-foot">
+    <span>{other['read_mins']} min read</span>
+    <span class="read-more"><a href="{base_path}{other['url']}">Read Guide &rarr;</a></span>
+  </div>
+</article>"""
+            )
+            if len(related_cards) >= 2:
+                break
+
+        more_html = ""
+        if related_cards:
+            more_html = f"""<section class="more-guides article-wrap">
+  <h2>More Helpful Guides</h2>
+  <div class="grid">{''.join(related_cards)}</div>
+</section>"""
+
+        article_html = f"""<div class="article-wrap">
+  <article class="article-card">
+    <div class="breadcrumb"><a href="{home_href}">Home</a> &rsaquo; {html.escape(p['category'])}</div>
+    <span class="badge">{html.escape(p['category'])}</span>
+    <h1>{html.escape(p['title'])}</h1>
+    <div class="meta">Updated {html.escape(p['date'])} &bull; {p['read_mins']} min read &bull; By {html.escape(cfg.get('author', 'Editorial Team'))}</div>
+    <div class="disclosure">{html.escape(cfg.get('affiliate_notice', ''))}</div>
+    {content_html}
+    <div class="author-box">
+      <strong>About {html.escape(cfg['site_name'])} Editorial Team</strong>
+      <p>We research specs, real-world pricing, and verified user feedback across the US &amp; UK to help you make smarter buying decisions.</p>
+    </div>
+  </article>
+</div>
+{more_html}"""
+
+        full_html = render_layout(
+            cfg,
+            title=f"{p['title']} | {cfg['site_name']}",
+            description=p["description"],
+            canonical=f"{base_url}{p['url']}",
+            body_html=article_html,
+            og_type="article",
+            base_path=base_path,
+        )
+        (OUT_DIR / "posts" / f"{p['slug']}.html").write_text(full_html, encoding="utf-8")
 
     # Build index.html
     cards = []
@@ -470,17 +711,30 @@ def main() -> None:
             f"""<article class="card">
   <div>
     <span class="badge">{html.escape(p['category'])}</span>
-    <h2><a href="{base_path}{p['url']}">{html.escape(p['title'])}</a></h2>
+    <h3><a href="{base_path}{p['url']}">{html.escape(p['title'])}</a></h3>
     <p>{html.escape(p['description'])}</p>
   </div>
-  <div class="meta">{html.escape(p['date'])} &bull; {p['read_mins']} min read</div>
+  <div class="card-foot">
+    <span>{html.escape(p['date'])} &bull; {p['read_mins']} min read</span>
+    <span class="read-more"><a href="{base_path}{p['url']}">Read &rarr;</a></span>
+  </div>
 </article>"""
         )
 
     index_body = f"""<section class="hero">
+  <span class="hero-pill">US &amp; UK Buying Guides</span>
   <h1>{html.escape(cfg['tagline'])}</h1>
   <p>{html.escape(cfg['description'])}</p>
+  <div class="trust-strip">
+    <span>Independent Research</span>
+    <span>No Paid Placements</span>
+    <span>Updated Regularly</span>
+  </div>
 </section>
+<div class="section-head">
+  <h2>Latest Guides</h2>
+  <span>{len(posts)} Published</span>
+</div>
 <section class="grid">
   {''.join(cards) if cards else '<p>No posts published yet.</p>'}
 </section>"""
@@ -506,7 +760,7 @@ def main() -> None:
             slug = meta.get("slug") or md_file.stem
             title = meta.get("title") or slug.replace("-", " ").title()
             desc = meta.get("description") or cfg["description"]
-            body_html = f"<article><h1>{html.escape(title)}</h1>{md_to_html(body, base_path)}</article>"
+            body_html = f'<div class="article-wrap"><article class="article-card"><h1>{html.escape(title)}</h1>{md_to_html(body, base_path)}</article></div>'
             url_path = f"/{slug}.html"
             (OUT_DIR / f"{slug}.html").write_text(
                 render_layout(
