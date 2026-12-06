@@ -11,6 +11,7 @@ import datetime as dt
 import html
 import json
 import re
+import time
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -701,7 +702,7 @@ def render_layout(
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="alternate" type="application/rss+xml" title="{site_name} RSS" href="{base_path}/rss.xml" />
-  <link rel="stylesheet" href="{base_path}/style.css" />
+  <link rel="stylesheet" href="{base_path}/style.css?v={int(time.time())}" />
 </head>
 <body>
   <div class="top-stripe"></div>
