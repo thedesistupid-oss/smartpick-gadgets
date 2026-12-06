@@ -16,9 +16,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="alternate" type="application/rss+xml" title="SmartPick Gadgets RSS" href="/smartpick-gadgets/rss.xml" />
-  <link rel="stylesheet" href="/smartpick-gadgets/style.css?v=1796542256" />
+  <link rel="stylesheet" href="/smartpick-gadgets/style.css?v=1796542645" />
 </head>
 <body>
+  <div class="read-progress" id="readProgress"></div>
   <div class="top-stripe"></div>
   <header>
     <div class="container nav-inner">
@@ -26,12 +27,15 @@
         <span class="brand-badge">S</span>
         <span>SmartPick Gadgets</span>
       </a>
-      <nav class="nav-links">
-        <a href="/smartpick-gadgets/">Home</a>
-        <a href="/smartpick-gadgets/about.html">About</a>
-        <a href="/smartpick-gadgets/contact.html">Contact</a>
-        <a href="/smartpick-gadgets/affiliate-disclosure.html">Disclosure</a>
-      </nav>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="/smartpick-gadgets/">Home</a>
+          <a href="/smartpick-gadgets/about.html">About</a>
+          <a href="/smartpick-gadgets/contact.html">Contact</a>
+          <a href="/smartpick-gadgets/affiliate-disclosure.html">Disclosure</a>
+        </nav>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle theme">Dark</button>
+      </div>
     </div>
   </header>
   <main class="container">
@@ -40,6 +44,10 @@
     <span class="hero-pill">Budget Tech &amp; Gear</span>
     <h1>Honest Gear Reviews &amp; Everyday Tech Under $50</h1>
     <p>Straightforward buying guides, real-world comparisons, and practical budget tech that actually holds up.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#browse">Browse Guides</a>
+      <a class="btn-ghost" href="/smartpick-gadgets/about.html">How We Review</a>
+    </div>
     <div class="trust-strip">
       <span class="trust-chip c-0">Practical Picks</span><span class="trust-chip c-1">No Sponsored Rankings</span><span class="trust-chip c-2">Clear Comparisons</span>
     </div>
@@ -56,12 +64,34 @@
 </svg>
   </div>
 </section>
-<div class="section-head">
-  <h2>Latest Stories</h2>
-  <span class="count-pill">2 Articles</span>
-</div>
-<section class="grid">
-  <article class="card">
+<section class="featured-card">
+  <div class="featured-art"><svg class="card-art" viewBox="0 0 320 132" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="320" height="132" fill="#0b0f19"/>
+  <path d="M0 112 Q90 80 175 108 T320 88 L320 132 L0 132 Z" fill="#111827"/>
+  <circle cx="265" cy="42" r="46" fill="#2563eb" opacity="0.9"/><circle cx="220" cy="96" r="30" fill="#10b981" opacity="0.9"/><rect x="24" y="24" width="54" height="54" rx="14" fill="#ef4444"/><rect x="38" y="38" width="26" height="26" rx="7" fill="#ffffff"/>
+  <rect x="20" y="96" width="128" height="22" rx="11" fill="#ffffff"/>
+  <text x="84" y="111" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#0b0f19">DESK SETUP</text>
+</svg></div>
+  <div class="featured-body">
+    <div>
+      <div class="featured-tag">Featured Story</div>
+      <h2><a href="/smartpick-gadgets/posts/best-desk-gadgets-under-25.html">5 Best Desk Gadgets Under $25 That Actually Improve Productivity</a></h2>
+      <p>Upgrade your home office or study desk without breaking the bank. Five practical gadgets under $25 worth keeping on your desk.</p>
+    </div>
+    <div class="card-foot">
+      <span>2026-12-06 &bull; 2 min read</span>
+      <span class="read-more"><a href="/smartpick-gadgets/posts/best-desk-gadgets-under-25.html">Read Guide &rarr;</a></span>
+    </div>
+  </div>
+</section>
+<section id="browse" class="controls-bar">
+  <input class="search-input" id="postSearch" type="search" placeholder="Search guides, topics, or keywords..." aria-label="Search articles" />
+  <div class="filter-pills">
+    <button class="pill-btn active" type="button" data-cat="all">All</button><button class="pill-btn" type="button" data-cat="desk setup">Desk Setup</button><button class="pill-btn" type="button" data-cat="audio">Audio</button>
+  </div>
+</section>
+<section class="grid" id="postGrid">
+  <article class="card" data-cat="desk setup">
   <svg class="card-art" viewBox="0 0 320 132" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <rect width="320" height="132" fill="#0b0f19"/>
   <path d="M0 112 Q90 80 175 108 T320 88 L320 132 L0 132 Z" fill="#111827"/>
@@ -80,7 +110,7 @@
       <span class="read-more"><a href="/smartpick-gadgets/posts/best-desk-gadgets-under-25.html">Read &rarr;</a></span>
     </div>
   </div>
-</article><article class="card">
+</article><article class="card" data-cat="audio">
   <svg class="card-art" viewBox="0 0 320 132" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <rect width="320" height="132" fill="#0b0f19"/>
   <path d="M0 112 Q90 80 175 108 T320 88 L320 132 L0 132 Z" fill="#111827"/>
@@ -101,7 +131,37 @@
   </div>
 </article>
 </section>
+<p id="noResults" style="display:none; text-align:center; color:var(--muted); margin-bottom:48px;">No matching articles found. Try another keyword.</p>
+<section class="features-band">
+  <div class="feat-card">
+    <span class="feat-dot" style="background:var(--blue);">1</span>
+    <h3>Clear Comparisons</h3>
+    <p>Side-by-side specs and honest trade-offs so you can pick faster.</p>
+  </div>
+  <div class="feat-card">
+    <span class="feat-dot" style="background:var(--green);">2</span>
+    <h3>Zero Sponsored Bias</h3>
+    <p>No paid rankings or brand-scripted reviews—just practical value.</p>
+  </div>
+  <div class="feat-card">
+    <span class="feat-dot" style="background:var(--red);">3</span>
+    <h3>Updated Regularly</h3>
+    <p>Guides are refreshed as pricing, models, and tools change.</p>
+  </div>
+</section>
+<section class="subscribe-box">
+  <div>
+    <h2>Stay in the Loop</h2>
+    <p>Get notified when new comparisons and guides drop.</p>
+    <div class="subscribe-msg" id="subscribeMsg"></div>
+  </div>
+  <form class="subscribe-form" id="subscribeForm">
+    <input type="email" placeholder="you@example.com" required aria-label="Email address" />
+    <button type="submit">Notify Me</button>
+  </form>
+</section>
   </main>
+  <button class="top-btn" id="backToTop" type="button" aria-label="Back to top">&uarr;</button>
   <footer>
     <div class="top-stripe"></div>
     <div class="container footer-inner-wrap">
@@ -129,5 +189,6 @@
       </div>
     </div>
   </footer>
+  <script src="/smartpick-gadgets/app.js?v=1796542645"></script>
 </body>
 </html>

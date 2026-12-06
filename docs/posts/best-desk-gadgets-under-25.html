@@ -16,9 +16,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="alternate" type="application/rss+xml" title="SmartPick Gadgets RSS" href="/smartpick-gadgets/rss.xml" />
-  <link rel="stylesheet" href="/smartpick-gadgets/style.css?v=1796542256" />
+  <link rel="stylesheet" href="/smartpick-gadgets/style.css?v=1796542645" />
 </head>
 <body>
+  <div class="read-progress" id="readProgress"></div>
   <div class="top-stripe"></div>
   <header>
     <div class="container nav-inner">
@@ -26,18 +27,24 @@
         <span class="brand-badge">S</span>
         <span>SmartPick Gadgets</span>
       </a>
-      <nav class="nav-links">
-        <a href="/smartpick-gadgets/">Home</a>
-        <a href="/smartpick-gadgets/about.html">About</a>
-        <a href="/smartpick-gadgets/contact.html">Contact</a>
-        <a href="/smartpick-gadgets/affiliate-disclosure.html">Disclosure</a>
-      </nav>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="/smartpick-gadgets/">Home</a>
+          <a href="/smartpick-gadgets/about.html">About</a>
+          <a href="/smartpick-gadgets/contact.html">Contact</a>
+          <a href="/smartpick-gadgets/affiliate-disclosure.html">Disclosure</a>
+        </nav>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle theme">Dark</button>
+      </div>
     </div>
   </header>
   <main class="container">
     <div class="article-wrap">
   <article class="article-card">
-    <div class="breadcrumb"><a href="/smartpick-gadgets/">Home</a> &rsaquo; Desk Setup</div>
+    <div class="article-top-bar">
+      <div class="breadcrumb"><a href="/smartpick-gadgets/">Home</a> &rsaquo; Desk Setup</div>
+      <button class="share-btn" id="shareLinkBtn" type="button">Copy Link</button>
+    </div>
     <span class="badge badge-0">Desk Setup</span>
     <h1>5 Best Desk Gadgets Under $25 That Actually Improve Productivity</h1>
     <div class="meta">Updated 2026-12-06 &bull; 2 min read &bull; SmartPick Desk</div>
@@ -49,6 +56,7 @@
   <text x="84" y="111" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#0b0f19">DESK SETUP</text>
 </svg></div>
     <div class="disclosure">Note: Some links below are affiliate links. If you buy through them, we may earn a small commission at no extra cost to you.</div>
+    <nav class="toc-box"><strong>In This Guide</strong><ul><li><a href="#quick-comparison">Quick Comparison</a></li><li><a href="#1-magnetic-cable-organizer-clips">1. Magnetic Cable Organizer Clips</a></li><li><a href="#2-foldable-aluminum-laptop-stand">2. Foldable Aluminum Laptop Stand</a></li><li><a href="#3-clip-on-monitor-light-bar">3. Clip-On Monitor Light Bar</a></li><li><a href="#4-compact-4-port-usb-c-hub">4. Compact 4-Port USB-C Hub</a></li><li><a href="#5-large-desk-mat-31-x-15-inches">5. Large Desk Mat (31 x 15 inches)</a></li><li><a href="#final-verdict">Final Verdict</a></li></ul></nav>
     <p>You do not need a $500 monitor stand or a custom mechanical keyboard to make your desk feel organized and comfortable. A few small, well-chosen accessories under <strong>$25</strong> can eliminate cable clutter, reduce neck strain, and speed up your daily workflow.</p>
 <h2 id="quick-comparison">Quick Comparison</h2>
 <div class="table-wrap"><table><thead><tr>
@@ -146,6 +154,7 @@
 </article></div>
 </section>
   </main>
+  <button class="top-btn" id="backToTop" type="button" aria-label="Back to top">&uarr;</button>
   <footer>
     <div class="top-stripe"></div>
     <div class="container footer-inner-wrap">
@@ -173,5 +182,6 @@
       </div>
     </div>
   </footer>
+  <script src="/smartpick-gadgets/app.js?v=1796542645"></script>
 </body>
 </html>
